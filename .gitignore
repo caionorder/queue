@@ -1,0 +1,209 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.manifest
+*.spec
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv/
+.ENV/
+.env/
+virtualenv/
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Environment Variables
+.env
+.env.local
+.env.production
+.env.*.local
+*.env
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+.project
+.pydevproject
+.settings/
+.metadata/
+
+# Testing
+.coverage
+.pytest_cache/
+.tox/
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+htmlcov/
+test_results/
+*.log
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+celerybeat-schedule.db
+*.pid
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+postgres_data/
+mysql_data/
+data/
+database/
+
+# Redis
+dump.rdb
+redis_data/
+*.rdb
+
+# Docker
+docker-compose.override.yml
+.dockerignore.local
+
+# Flower
+flower_data/
+flower.db
+flower_*.db
+
+# Logs
+logs/
+*.log
+*.log.*
+log/
+tmp/
+temp/
+
+# Backups
+*.backup
+*.bak
+*.old
+backup/
+backups/
+
+# Generated Files
+*.pyc
+*.pyo
+instance/
+.webassets-cache
+.sass-cache/
+
+# Documentation
+docs/_build/
+site/
+
+# Static Files
+staticfiles/
+media/
+uploads/
+
+# Cache
+.cache/
+*.cache
+cache/
+
+# OS Files
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Security
+*.pem
+*.key
+*.crt
+*.cer
+ssl/
+certificates/
+secrets/
+*.secret
+
+# Monitoring
+grafana_data/
+prometheus_data/
+metrics/
+
+# Development
+.ipynb_checkpoints/
+*.ipynb
+!examples/*.ipynb
+scratch/
+sandbox/
+
+# Distribution
+dist/
+build/
+*.whl
+
+# Package managers
+node_modules/
+yarn.lock
+package-lock.json
+
+# Local development
+local_settings.py
+dev_settings.py
+*.local.py
+.env.development
+
+# Temporary files
+*.tmp
+*.temp
+~*
+*~
+
+# Archives
+*.zip
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Profiling
+*.prof
+*.lprof
+.profile
+
+# Custom
+TODO.md
+NOTES.md
+private/
+confidential/

@@ -1,0 +1,89 @@
+version: '3.8'
+
+# Configuração com múltiplos workers especializados
+services:
+  # Worker de Alta Prioridade (mensagens urgentes)
+  worker_high:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: queue_worker_high
+    environment:
+      - DATABASE_URL=mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@host.docker.internal:3306/${MYSQL_DATABASE}
+      - REDIS_HOST=host.docker.internal
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - CELERY_BROKER_URL=redis://${REDIS_PASSWORD:+:$REDIS_PASSWORD@}host.docker.internal:6379/0
+      - CELERY_RESULT_BACKEND=redis://${REDIS_PASSWORD:+:$REDIS_PASSWORD@}host.docker.internal:6379/1
+    command: celery -A app.celery_app worker --loglevel=info --queues=high_priority --concurrency=2 --hostname=worker_high@%h
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - queue_network
+    deploy:
+      replicas: 1  # Número de containers deste tipo
+
+  # Workers de Broadcast (processamento em massa)
+  worker_broadcast:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: queue_worker_broadcast
+    environment:
+      - DATABASE_URL=mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@host.docker.internal:3306/${MYSQL_DATABASE}
+      - REDIS_HOST=host.docker.internal
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - CELERY_BROKER_URL=redis://${REDIS_PASSWORD:+:$REDIS_PASSWORD@}host.docker.internal:6379/0
+      - CELERY_RESULT_BACKEND=redis://${REDIS_PASSWORD:+:$REDIS_PASSWORD@}host.docker.internal:6379/1
+    command: celery -A app.celery_app worker --loglevel=info --queues=broadcast,facebook --concurrency=4 --hostname=worker_broadcast@%h
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - queue_network
+    deploy:
+      replicas: 2  # 2 containers para broadcast
+
+  # Workers de Webhooks
+  worker_webhook:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: queue_worker_webhook
+    environment:
+      - DATABASE_URL=mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@host.docker.internal:3306/${MYSQL_DATABASE}
+      - REDIS_HOST=host.docker.internal
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - CELERY_BROKER_URL=redis://${REDIS_PASSWORD:+:$REDIS_PASSWORD@}host.docker.internal:6379/0
+      - CELERY_RESULT_BACKEND=redis://${REDIS_PASSWORD:+:$REDIS_PASSWORD@}host.docker.internal:6379/1
+    command: celery -A app.celery_app worker --loglevel=info --queues=webhooks --concurrency=2 --hostname=worker_webhook@%h
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - queue_network
+    deploy:
+      replicas: 1
+
+  # Worker para Dead Letter Queue (reprocessamento de falhas)
+  worker_dlq:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: queue_worker_dlq
+    environment:
+      - DATABASE_URL=mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@host.docker.internal:3306/${MYSQL_DATABASE}
+      - REDIS_HOST=host.docker.internal
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - CELERY_BROKER_URL=redis://${REDIS_PASSWORD:+:$REDIS_PASSWORD@}host.docker.internal:6379/0
+      - CELERY_RESULT_BACKEND=redis://${REDIS_PASSWORD:+:$REDIS_PASSWORD@}host.docker.internal:6379/1
+    command: celery -A app.celery_app worker --loglevel=info --queues=dead_letter --concurrency=1 --hostname=worker_dlq@%h
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - queue_network
+
+networks:
+  queue_network:
+    external: true
